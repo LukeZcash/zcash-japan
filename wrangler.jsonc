@@ -5,5 +5,17 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS"
+  },
+  // 毎日の履歴（/api/snapshots）の保存先。_worker.js は env.DB を見て動く。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zcash-japan-snapshots",
+      "database_id": "081546f4-525a-4421-898f-8e50b23c8c73"
+    }
+  ],
+  // UTC 0:05 = 日本時間 9:05。行の日付は UTC で付くので、日本の日付とも一致する。
+  "triggers": {
+    "crons": ["5 0 * * *"]
   }
 }
