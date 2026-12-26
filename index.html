@@ -1882,7 +1882,7 @@ const SOURCE_URLS = {
   'CoinGecko': 'https://www.coingecko.com/en/coins/zcash',
   'Coinbase': 'https://www.coinbase.com/price/zcash',
   'Kraken': 'https://www.kraken.com/prices/zcash',
-  'blockchain.info': 'https://www.blockchain.com/explorer',
+  'Blockchair': 'https://blockchair.com/bitcoin',
   'zcashexplorer': 'https://mainnet.zcashexplorer.app/'
 };
 function renderSource(elId, names) {
@@ -2020,7 +2020,7 @@ async function fetchStats() {
     const ratio = (zecMcapUsd / btcMcapUsd * 100).toFixed(2);
     document.getElementById('stat-mcap-sub').innerHTML = `BTC時価総額の <strong>${ratio}%</strong>`;
   } else {
-    document.getElementById('stat-mcap-sub').innerHTML = 'BTC時価総額の <strong>0.89%</strong>';
+    document.getElementById('stat-mcap-sub').innerHTML = 'BTC時価総額の <strong>—</strong>';
   }
   await fetchShieldedStats();
   renderBrief();          // 上の各 fetch が brief に書き終えてから一度だけ組む

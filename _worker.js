@@ -15,7 +15,7 @@ const CG = 'https://api.coingecko.com/api/v3';
 // CoinGecko actually left null on this request.
 const COINBASE_SPOT = 'https://api.coinbase.com/v2/prices';
 const KRAKEN_OHLC = 'https://api.kraken.com/0/public/OHLC';
-const BTC_SUPPLY_URL = 'https://blockchain.info/q/totalbc';
+const BTC_STATS_URL = 'https://api.blockchair.com/bitcoin/stats';
 
 // Shielded-pool history. The page used to draw this from a hand-typed array
 // that was out by as much as 126% (2025-01 claimed 4.2M against a real 1.86M)
@@ -125,13 +125,10 @@ async function fillMarketGaps(body, sources) {
 
   assign('price_usd', ['Coinbase'], () => spot('ZEC-USD'));
   assign('price_jpy', ['Coinbase'], () => spot('ZEC-JPY'));
-  assign('btc_mcap_usd', ['Coinbase', 'blockchain.info'], async () => {
-    const [price, satoshis] = await Promise.all([
-      spot('BTC-USD'),
-      fetch(BTC_SUPPLY_URL, { cf: { cacheTtl: 3600, cacheEverything: true } }).then(r => r.text())
-    ]);
-    const coins = Number(satoshis) / 1e8;
-    return price && Number.isFinite(coins) ? price * coins : null;
+  assign('btc_mcap_usd', ['Blockchair'], async () => {
+    const j = await fetchJson(BTC_STATS_URL, 600);
+    const n = Number(j && j.data && j.data.market_cap_usd);
+    return n > 0 ? n : null;
   });
   assign('history', ['Kraken'], async () => {
     const closes = krakenCloses(await fetchJson(`${KRAKEN_OHLC}?pair=ZECUSD&interval=1440`, 3600));
