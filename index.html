@@ -1599,6 +1599,18 @@ async function loadMarket() {
   const direct = await loadMarketDirect();
   const out = {};
   for (const k of MARKET_KEYS) out[k] = (d && d[k] != null) ? d[k] : direct[k];
+  // 出典も引き継ぐ。落とすと Coinbase 等の値に「Source: CoinGecko」が付いたままになる。
+  // ブラウザから取り直した項目があるカードにだけ CoinGecko を足す。
+  const credit = (card, keys) => {
+    const names = ((d && d.sources && d.sources[card]) || []).slice();
+    const refilled = keys.some(k => (!d || d[k] == null) && direct[k] != null);
+    if (refilled && !names.includes('CoinGecko')) names.push('CoinGecko');
+    return names;
+  };
+  out.sources = {
+    price: credit('price', ['price_usd', 'price_jpy', 'change_24h']),
+    mcap: credit('mcap', ['zec_mcap_usd', 'btc_mcap_usd', 'rank'])
+  };
   return out;
 }
 async function loadMarketDirect() {
